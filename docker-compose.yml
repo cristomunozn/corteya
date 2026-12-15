@@ -1,0 +1,44 @@
+# Levanta todo con un solo comando:
+#   docker compose up --build
+# Web:  http://localhost:8081   (panel: admin / barberia123, cámbialo con CORTEYA_ADMIN_PASSWORD)
+# API:  http://localhost:8080/api
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: corteya
+      POSTGRES_USER: corteya
+      POSTGRES_PASSWORD: corteya
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U corteya"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./backend
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      DATABASE_URL: jdbc:postgresql://db:5432/corteya
+      DATABASE_USER: corteya
+      DATABASE_PASSWORD: corteya
+      CORTEYA_ADMIN_PASSWORD: ${CORTEYA_ADMIN_PASSWORD:-barberia123}
+      CORTEYA_CORS_ORIGENES: http://localhost:8081,http://localhost:5173
+      CORTEYA_DEMO: "true"   # citas de ejemplo para ver el panel con datos
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build: ./frontend
+    ports:
+      - "8081:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata:
