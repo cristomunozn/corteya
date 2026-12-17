@@ -1,4 +1,4 @@
-import { CONFIG, aMinutos, fechaHora, fechaISO, parseFecha, sumarDias } from './reglas';
+import { CONFIG, aMinutos, fechaHora, fechaISO, nuevoCodigo, parseFecha, sumarDias } from './reglas';
 
 /** Mismos datos iniciales que backend/src/main/resources/db/migration/V2__datos_iniciales.sql */
 export const BARBEROS = [
@@ -54,7 +54,7 @@ export function generarCitasDemo(ahora) {
           }
           citas.push({
             id: citas.length + 1,
-            codigo: `DEMO${String(citas.length).padStart(4, '0')}`,
+            codigo: null,
             barberoId: barbero.id,
             servicioId: servicio.id,
             clienteNombre: CLIENTES[Math.floor(azar() * CLIENTES.length)],
@@ -71,6 +71,17 @@ export function generarCitasDemo(ahora) {
         }
       }
     }
+  }
+  // Códigos con el mismo formato que las reservas reales, deterministas con su propia semilla
+  let semillaCodigos = 11;
+  const azarCodigos = () => {
+    semillaCodigos = (semillaCodigos * 16807) % 2147483647;
+    return (semillaCodigos - 1) / 2147483646;
+  };
+  const usados = new Set();
+  for (const c of citas) {
+    c.codigo = nuevoCodigo((k) => usados.has(k), azarCodigos);
+    usados.add(c.codigo);
   }
   return citas;
 }

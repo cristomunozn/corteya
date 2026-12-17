@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import { Alerta, Cargando } from '../components/Comunes';
+import { NEGOCIO, whatsapp } from '../negocio';
 import { dinero, duracion } from '../utils/formato';
 
 export default function Inicio() {
@@ -24,7 +25,7 @@ export default function Inicio() {
         <div className="container py-5">
           <div className="row align-items-center g-5 py-lg-4">
             <div className="col-lg-7">
-              <p className="text-dorado fw-semibold mb-2 text-uppercase small letra-espaciada">Barbería · Santiago</p>
+              <p className="text-dorado fw-semibold mb-2 text-uppercase small letra-espaciada">Barbería · {NEGOCIO.ciudad}</p>
               <h1 className="titulo display-4 mb-3">Tu corte, a la hora que quieras.</h1>
               <p className="lead text-body-secondary mb-4">
                 Elige servicio, barbero y hora en menos de un minuto. Sin llamadas ni esperas: recibes un código para
@@ -114,6 +115,40 @@ export default function Inicio() {
                 </div>
               </div>
             ))}
+          </div>
+        </section>
+
+        <section className="py-5" aria-labelledby="titulo-ubicacion">
+          <div className="row g-4 align-items-center">
+            <div className="col-lg-4">
+              <h2 id="titulo-ubicacion" className="titulo h1 mb-3">Dónde estamos</h2>
+              <p className="text-body-secondary mb-3">
+                <i className="bi bi-geo-alt text-dorado me-2" aria-hidden="true" />
+                {NEGOCIO.direccion || NEGOCIO.ciudad}
+              </p>
+              <p className="text-body-secondary mb-4">Lunes a sábado de 10:00 a 20:00. Llega 5 minutos antes de tu hora.</p>
+              <div className="d-flex flex-wrap gap-2">
+                <Link to="/reservar" className="btn btn-dorado">
+                  <i className="bi bi-calendar-plus me-2" aria-hidden="true" />
+                  Reservar hora
+                </Link>
+                {NEGOCIO.telefono && (
+                  <a href={whatsapp(NEGOCIO.telefono)} target="_blank" rel="noreferrer" className="btn btn-outline-light">
+                    <i className="bi bi-whatsapp me-2" aria-hidden="true" />
+                    WhatsApp
+                  </a>
+                )}
+              </div>
+            </div>
+            <div className="col-lg-8">
+              <iframe
+                className="mapa"
+                title={`Mapa: ${NEGOCIO.nombre}`}
+                src={`https://maps.google.com/maps?q=${encodeURIComponent(NEGOCIO.direccion || NEGOCIO.mapa)}&z=15&output=embed`}
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
+            </div>
           </div>
         </section>
       </div>

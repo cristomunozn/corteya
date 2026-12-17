@@ -43,7 +43,7 @@ body {
   letter-spacing: 0.12em;
 }
 
-/* ---------- Barra y aviso demo ---------- */
+/* ---------- Barra ---------- */
 .barra {
   background: rgba(18, 18, 18, 0.9);
   backdrop-filter: blur(8px);
@@ -66,16 +66,6 @@ body {
 
 .navbar-toggler-icon {
   filter: invert(1);
-}
-
-.aviso-demo {
-  background: #2a2214;
-  color: #f1dfb6;
-  border-bottom: 1px solid #4a3b1c;
-}
-
-.aviso-demo code {
-  color: #fff;
 }
 
 /* ---------- Botones ---------- */
@@ -356,4 +346,13 @@ body {
 :focus-visible {
   outline: 2px solid var(--dorado);
   outline-offset: 2px;
+}
+
+/* ---------- Ubicación ---------- */
+.mapa {
+  border: 0;
+  width: 100%;
+  min-height: 320px;
+  border-radius: 1rem;
+  filter: grayscale(0.6) invert(0.9) contrast(0.9);
 }

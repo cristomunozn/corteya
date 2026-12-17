@@ -7,29 +7,30 @@ import { aMinutos, estadisticas, fechaHora, horasLibres, motivoNoReservable, nue
  * pero guarda las citas en el navegador (localStorage). Permite publicar la demo
  * en GitHub Pages sin servidor.
  */
-const CLAVE = 'corteya.demo.citas.v1';
+const CLAVE = 'corteya.demo.citas.v2';
+/** Pasados estos días se regeneran las citas, para que la agenda siempre tenga movimiento reciente. */
+const DIAS_VIGENCIA = 7;
 export const CREDENCIALES_DEMO = { usuario: 'admin', password: 'barberia123' };
 const AUTH_DEMO = 'Basic ' + btoa(`${CREDENCIALES_DEMO.usuario}:${CREDENCIALES_DEMO.password}`);
 
 let citas = null;
+let generado = null;
 
 function cargar() {
   if (citas) return citas;
   try {
-    citas = JSON.parse(localStorage.getItem(CLAVE));
+    ({ citas, generado } = JSON.parse(localStorage.getItem(CLAVE)) ?? {});
   } catch {
     citas = null;
   }
-  if (!Array.isArray(citas)) {
-    citas = generarCitasDemo(new Date());
-    guardar();
-  }
+  const vencido = !generado || Date.now() - generado > DIAS_VIGENCIA * 86_400_000;
+  if (!Array.isArray(citas) || vencido) reiniciarDemo();
   return citas;
 }
 
 function guardar() {
   try {
-    localStorage.setItem(CLAVE, JSON.stringify(citas));
+    localStorage.setItem(CLAVE, JSON.stringify({ generado, citas }));
   } catch {
     // sin espacio o modo privado: la demo sigue funcionando en memoria
   }
@@ -37,6 +38,7 @@ function guardar() {
 
 export function reiniciarDemo() {
   citas = generarCitasDemo(new Date());
+  generado = Date.now();
   guardar();
 }
 

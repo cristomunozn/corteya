@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { NavLink, Route, Routes } from 'react-router-dom';
-import { ES_DEMO } from './api';
-import { reiniciarDemo } from './api/demo/demoApi';
+import { DESARROLLADOR, NEGOCIO, whatsapp } from './negocio';
 import Inicio from './pages/Inicio';
 import MiReserva from './pages/MiReserva';
 import Panel from './pages/Panel';
@@ -11,7 +10,7 @@ const enlaces = [
   { a: '/', texto: 'Inicio', fin: true },
   { a: '/reservar', texto: 'Reservar' },
   { a: '/mi-reserva', texto: 'Mi reserva' },
-  { a: '/panel', texto: 'Panel barbero', icono: 'bi-lock' },
+  { a: '/panel', texto: 'Acceso barberos', icono: 'bi-lock' },
 ];
 
 export default function App() {
@@ -19,8 +18,6 @@ export default function App() {
 
   return (
     <div className="d-flex flex-column min-vh-100">
-      {ES_DEMO && <AvisoDemo />}
-
       <nav className="navbar navbar-expand-md border-bottom sticky-top barra">
         <div className="container">
           <NavLink to="/" className="navbar-brand marca d-flex align-items-center gap-2" onClick={() => setMenuAbierto(false)}>
@@ -61,38 +58,66 @@ export default function App() {
         </Routes>
       </main>
 
-      <footer className="border-top py-4 mt-5 text-body-secondary small">
-        <div className="container d-flex flex-wrap justify-content-between gap-2">
-          <span>
-            <i className="bi bi-scissors text-dorado" aria-hidden="true" /> CorteYa · Barbería ficticia para portafolio
-          </span>
-          <span>Lunes a sábado · 10:00 a 20:00</span>
+      <footer className="border-top pt-5 pb-4 mt-5 text-body-secondary small">
+        <div className="container">
+          <div className="row g-4">
+            <div className="col-md-5">
+              <p className="marca h4 mb-2">
+                <i className="bi bi-scissors text-dorado" aria-hidden="true" /> {NEGOCIO.nombre}
+              </p>
+              <p className="mb-0">Barbería en {NEGOCIO.ciudad}. Reserva tu hora online, sin llamadas.</p>
+            </div>
+            <div className="col-6 col-md-3">
+              <h2 className="h6 text-body mb-2">Horario</h2>
+              <p className="mb-1">Lunes a sábado: 10:00 – 20:00</p>
+              <p className="mb-0">Domingo: cerrado</p>
+            </div>
+            <div className="col-6 col-md-4">
+              <h2 className="h6 text-body mb-2">Contacto</h2>
+              <ul className="list-unstyled mb-0 d-grid gap-1">
+                {NEGOCIO.direccion && (
+                  <li><i className="bi bi-geo-alt me-2" aria-hidden="true" />{NEGOCIO.direccion}</li>
+                )}
+                {NEGOCIO.telefono && (
+                  <li>
+                    <a href={whatsapp(NEGOCIO.telefono)} target="_blank" rel="noreferrer" className="link-secondary">
+                      <i className="bi bi-whatsapp me-2" aria-hidden="true" />{NEGOCIO.telefono}
+                    </a>
+                  </li>
+                )}
+                {NEGOCIO.instagram && (
+                  <li>
+                    <a href={`https://instagram.com/${NEGOCIO.instagram}`} target="_blank" rel="noreferrer" className="link-secondary">
+                      <i className="bi bi-instagram me-2" aria-hidden="true" />@{NEGOCIO.instagram}
+                    </a>
+                  </li>
+                )}
+                {NEGOCIO.email && (
+                  <li>
+                    <a href={`mailto:${NEGOCIO.email}`} className="link-secondary">
+                      <i className="bi bi-envelope me-2" aria-hidden="true" />{NEGOCIO.email}
+                    </a>
+                  </li>
+                )}
+                <li>
+                  <NavLink to="/reservar" className="link-secondary">
+                    <i className="bi bi-calendar-check me-2" aria-hidden="true" />Reservar online
+                  </NavLink>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div className="d-flex flex-wrap justify-content-between gap-2 border-top mt-4 pt-3">
+            <span>© {new Date().getFullYear()} {NEGOCIO.nombre}. Todos los derechos reservados.</span>
+            <span>
+              Desarrollado por{' '}
+              <a href={DESARROLLADOR.url} target="_blank" rel="noreferrer" className="link-secondary">
+                {DESARROLLADOR.nombre}
+              </a>
+            </span>
+          </div>
         </div>
       </footer>
-    </div>
-  );
-}
-
-function AvisoDemo() {
-  return (
-    <div className="aviso-demo small py-2">
-      <div className="container d-flex flex-wrap align-items-center justify-content-center gap-2 text-center">
-        <span>
-          <i className="bi bi-stars me-1" aria-hidden="true" />
-          <strong>Modo demo:</strong> las reservas se guardan solo en tu navegador. Panel: <code>admin</code> / <code>barberia123</code>
-        </span>
-        <button
-          type="button"
-          className="btn btn-sm btn-outline-light py-0"
-          onClick={() => {
-            reiniciarDemo();
-            window.location.reload();
-          }}
-        >
-          <i className="bi bi-arrow-counterclockwise me-1" aria-hidden="true" />
-          Reiniciar datos
-        </button>
-      </div>
     </div>
   );
 }

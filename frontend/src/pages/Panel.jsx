@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { api, ES_DEMO, sesion } from '../api';
-import { CREDENCIALES_DEMO } from '../api/demo/demoApi';
+import { api, sesion } from '../api';
 import { fechaISO, sumarDias } from '../api/demo/reglas';
 import { Alerta, Cargando, EstadoBadge } from '../components/Comunes';
 import { dinero, fechaLarga, hora, mesLargo } from '../utils/formato';
@@ -83,18 +82,6 @@ function Login({ alEntrar }) {
           {cargando && <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />}
           Ingresar
         </button>
-        {ES_DEMO && (
-          <button
-            type="button"
-            className="btn btn-link btn-sm mt-2"
-            onClick={() => {
-              setUsuario(CREDENCIALES_DEMO.usuario);
-              setPassword(CREDENCIALES_DEMO.password);
-            }}
-          >
-            Usar credenciales de la demo
-          </button>
-        )}
       </form>
     </div>
   );
