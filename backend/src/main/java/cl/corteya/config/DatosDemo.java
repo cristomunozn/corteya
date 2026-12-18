@@ -70,7 +70,6 @@ public class DatosDemo implements ApplicationRunner {
     public void regenerar() {
         citas.deleteAllInBatch();
         var azar = new Random(7);
-        var azar = new Random(7);
         List<Barbero> listaBarberos = barberos.findByActivoTrueOrderByNombre();
         List<Servicio> listaServicios = servicios.findByActivoTrueOrderByPrecio();
         LocalDateTime ahora = LocalDateTime.now(reloj);
