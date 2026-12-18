@@ -76,6 +76,10 @@ jobs:
       - name: Prueba de humo (API directa y a través de nginx)
         run: |
           curl -fsS http://localhost:8080/api/servicios
+          curl -fsS http://localhost:8080/actuator/health/liveness
+          # las citas de ejemplo se generaron y con códigos de formato real
+          curl -fsS -u admin:barberia123 "http://localhost:8080/api/admin/agenda?fecha=$(date +%F)" | tee agenda.json
+          if grep -q DEMO agenda.json; then echo "códigos DEMO en la agenda"; exit 1; fi
           curl -fsS http://localhost:8081/api/barberos
           curl -fsS http://localhost:8081/reservar | grep -q '<div id="root">'
           curl -fsS -u admin:barberia123 "http://localhost:8080/api/admin/estadisticas?mes=$(date +%Y-%m)"

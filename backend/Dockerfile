@@ -14,4 +14,5 @@ RUN useradd --system --no-create-home corteya
 COPY --from=build /app/target/corteya-api-*.jar app.jar
 USER corteya
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "app.jar"]
+# Ajustado a contenedores chicos (el plan gratis de Render tiene 512 MB)
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-XX:+UseSerialGC", "-XX:TieredStopAtLevel=1", "-jar", "app.jar"]
