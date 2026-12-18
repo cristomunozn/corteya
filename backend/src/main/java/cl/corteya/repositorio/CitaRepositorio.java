@@ -17,6 +17,10 @@ public interface CitaRepositorio extends JpaRepository<Cita, Long> {
 
     boolean existsByCodigo(String codigo);
 
+    /** Fecha de la cita creada más recientemente, o null si no hay citas. */
+    @Query("select max(c.creadaEn) from Cita c")
+    LocalDateTime ultimaCreacion();
+
     /** Citas de un barbero que se cruzan con el intervalo [desde, hasta) y ocupan horario. */
     @Query("""
             select c from Cita c

@@ -1,4 +1,4 @@
-name: Demo web (GitHub Pages)
+name: Web (GitHub Pages)
 
 on:
   push:
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build (modo demo)
+    name: Build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -31,7 +31,10 @@ jobs:
       - run: npm ci
       - run: npm run build
         env:
-          VITE_DEMO: 'true'
+          # Con la variable del repo API_URL (p. ej. https://corteya-api.onrender.com/api) la web usa
+          # la API real; sin ella, el modo demo en el navegador.
+          VITE_DEMO: ${{ vars.API_URL == '' && 'true' || 'false' }}
+          VITE_API_URL: ${{ vars.API_URL }}
           VITE_BASE: /${{ github.event.repository.name }}/
       # GitHub Pages no conoce las rutas de React Router: 404.html = index.html
       - run: cp dist/index.html dist/404.html

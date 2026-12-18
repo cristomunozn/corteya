@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Route, Routes } from 'react-router-dom';
+import { alCambiarLentitud } from './api/http';
 import { DESARROLLADOR, NEGOCIO, whatsapp } from './negocio';
 import Inicio from './pages/Inicio';
 import MiReserva from './pages/MiReserva';
@@ -47,6 +48,8 @@ export default function App() {
           </div>
         </div>
       </nav>
+
+      <AvisoLento />
 
       <main className="flex-grow-1">
         <Routes>
@@ -118,6 +121,19 @@ export default function App() {
           </div>
         </div>
       </footer>
+    </div>
+  );
+}
+
+/** Aviso flotante mientras el servidor tarda en responder (p. ej. al despertar). */
+function AvisoLento() {
+  const [lento, setLento] = useState(false);
+  useEffect(() => alCambiarLentitud(setLento), []);
+  if (!lento) return null;
+  return (
+    <div className="aviso-lento small shadow" role="status">
+      <span className="spinner-border spinner-border-sm me-2" aria-hidden="true" />
+      Preparando la agenda, esto puede tardar unos segundos…
     </div>
   );
 }

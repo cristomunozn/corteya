@@ -2,10 +2,10 @@
 
 Sistema de reservas online para una barbería: el cliente elige servicio, barbero y hora en menos de un minuto, y el barbero gestiona su agenda y ve las estadísticas del mes desde un panel protegido.
 
-**Demo en vivo:** https://cristomunozn.github.io/corteya/
+**En línea:** https://cristomunozn.github.io/corteya/
 (panel del barbero: `admin` / `barberia123`)
 
-> La demo publicada corre en **modo demo**: una copia de las reglas de negocio en el navegador que guarda las reservas en `localStorage`, para que se pueda probar sin servidor. La API real en **Spring Boot** se levanta en local o con Docker (ver más abajo) y es la que cubren los tests.
+> La web está en **GitHub Pages** y la API Spring Boot en **Render**, con PostgreSQL en **Neon**, todo en planes gratuitos. Las citas de ejemplo del panel se regeneran cada día. Si la API no está configurada, la web funciona en **modo demo**: una copia de las reglas de negocio en el navegador que guarda las reservas en `localStorage`.
 
 ![Inicio](docs/capturas/inicio.jpg)
 
@@ -43,7 +43,7 @@ Sistema de reservas online para una barbería: el cliente elige servicio, barber
 | Base de datos | PostgreSQL 17 (producción / Docker) y H2 en modo PostgreSQL (desarrollo y tests) |
 | Frontend | React 19, React Router 7, Vite, Bootstrap 5 + Bootstrap Icons |
 | Tests | JUnit 5, MockMvc, AssertJ (backend) · Vitest (frontend) |
-| DevOps | Docker multi-stage, Docker Compose, Nginx, GitHub Actions (CI + deploy a GitHub Pages) |
+| DevOps | Docker multi-stage, Docker Compose, Nginx, GitHub Actions (CI + deploy a GitHub Pages), Render, Neon |
 
 ## Arquitectura
 
@@ -124,8 +124,24 @@ docker compose up --build
 | `DATABASE_URL` / `DATABASE_USER` / `DATABASE_PASSWORD` | `jdbc:postgresql://localhost:5432/corteya` / `corteya` / `corteya` | Conexión con el perfil `postgres` |
 | `CORTEYA_ADMIN_USUARIO` / `CORTEYA_ADMIN_PASSWORD` | `admin` / `barberia123` | Credenciales del panel |
 | `CORTEYA_CORS_ORIGENES` | `http://localhost:5173` | Orígenes permitidos, separados por coma |
-| `CORTEYA_DEMO` | `false` | Genera citas de ejemplo al arrancar |
+| `CORTEYA_DEMO` | `false` | Genera citas de ejemplo y las regenera cada día |
+| `PORT` | `8080` | Puerto HTTP (Render lo asigna solo) |
+| `DATABASE_POOL` | `5` | Máximo de conexiones a PostgreSQL |
 | `VITE_API_URL` | `http://localhost:8080/api` | URL de la API para el frontend |
+
+## Despliegue gratuito (Render + Neon + GitHub Pages)
+
+1. **Base de datos en [Neon](https://neon.tech)** (plan Free): crea un proyecto en la región *AWS US East 1* y copia los datos de conexión **directa** (sin `-pooler`; Flyway usa bloqueos que el pooler no admite). Con la cadena `postgresql://USUARIO:CLAVE@HOST/BASE?sslmode=require`:
+   - `DATABASE_URL` = `jdbc:postgresql://HOST/BASE?sslmode=require`
+   - `DATABASE_USER` = `USUARIO`
+   - `DATABASE_PASSWORD` = `CLAVE`
+2. **API en [Render](https://render.com)** (plan Free): *New → Blueprint*, elige este repositorio y Render lee [`render.yaml`](render.yaml). Pega las tres variables de Neon cuando las pida. Flyway crea el esquema en el primer arranque. Comprueba `https://<servicio>.onrender.com/api/servicios`.
+3. **Web en GitHub Pages:** en *Settings → Secrets and variables → Actions → Variables*, crea `API_URL` = `https://<servicio>.onrender.com/api` y vuelve a ejecutar el workflow *Web (GitHub Pages)*. Sin esa variable la web se publica en modo demo.
+
+Notas del plan gratuito:
+- Render duerme el servidor tras 15 minutos sin tráfico y despertarlo tarda cerca de un minuto; mientras tanto la web muestra un aviso. El workflow [`mantener-activa.yml`](.github/workflows/mantener-activa.yml) lo despierta cada 10 minutos de 08:00 a 24:00 (hora de Chile) llamando a `/actuator/health/liveness`, que no consulta la base, así Neon se puede suspender y no gasta horas de cómputo. GitHub pausa los workflows programados tras 60 días sin actividad en el repo.
+- El health check de Render usa el mismo endpoint, por la misma razón.
+- La JVM está ajustada a los 512 MB del plan (`MaxRAMPercentage`, Serial GC) y el pool de conexiones suelta las inactivas.
 
 ## Tests
 

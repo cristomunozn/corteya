@@ -1,0 +1,30 @@
+# Blueprint de Render: crea la API desde este repo (Dashboard → New → Blueprint).
+# La base de datos es PostgreSQL gratuito en Neon: pega sus datos cuando Render los pida.
+services:
+  - type: web
+    name: corteya-api
+    runtime: docker
+    plan: free
+    region: virginia          # cerca de la región de Neon aws-us-east-1
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /actuator/health/liveness
+    autoDeploy: true
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: postgres
+      # jdbc:postgresql://<host-de-neon>/<base>?sslmode=require  (host directo, sin "-pooler")
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_USER
+        sync: false
+      - key: DATABASE_PASSWORD
+        sync: false
+      - key: CORTEYA_CORS_ORIGENES
+        value: https://cristomunozn.github.io
+      # Credenciales del panel: las mismas que publica el README para que se pueda probar
+      - key: CORTEYA_ADMIN_PASSWORD
+        value: barberia123
+      # Citas de ejemplo que se regeneran a diario para que el panel siempre tenga datos
+      - key: CORTEYA_DEMO
+        value: "true"

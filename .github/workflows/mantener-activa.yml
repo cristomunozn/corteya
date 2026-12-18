@@ -1,0 +1,24 @@
+name: Mantener la API despierta
+
+# El plan gratis de Render duerme el servidor tras 15 minutos sin tráfico y el siguiente
+# visitante espera cerca de un minuto. Este ping lo evita en horario de atención.
+# Usa /actuator/health/liveness, que no consulta la base, así Neon puede suspenderse igual.
+# Solo corre si existe la variable del repo API_URL.
+
+on:
+  schedule:
+    # cada 10 min, de 08:00 a 23:59 en Chile (11:00–02:59 UTC)
+    - cron: '*/10 11-23,0-2 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    if: vars.API_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping
+        run: |
+          base="${API_URL%/api}"
+          curl -fsS --retry 5 --retry-delay 15 --max-time 120 "$base/actuator/health/liveness"
+        env:
+          API_URL: ${{ vars.API_URL }}

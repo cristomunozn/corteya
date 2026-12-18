@@ -348,6 +348,21 @@ body {
   outline-offset: 2px;
 }
 
+/* ---------- Aviso de servidor lento ---------- */
+.aviso-lento {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translateX(-50%);
+  z-index: 1080;
+  background: var(--superficie-2);
+  border: 1px solid var(--dorado-oscuro);
+  color: #f1dfb6;
+  border-radius: 999px;
+  padding: 0.6rem 1.1rem;
+  white-space: nowrap;
+}
+
 /* ---------- Ubicación ---------- */
 .mapa {
   border: 0;
